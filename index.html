@@ -56,10 +56,10 @@
         <a href="#clubes" class="px-3 py-1.5 rounded-lg text-cream/85 hover:text-cream hover:bg-white/10 transition">Clubes</a>
         <a href="#sotg" class="px-3 py-1.5 rounded-lg text-cream/85 hover:text-cream hover:bg-white/10 transition">Reglas & SOTG</a>
         <a href="#discgolf" class="px-3 py-1.5 rounded-lg text-cream/85 hover:text-cream hover:bg-white/10 transition">Disc Golf</a>
-        <a href="https://ulti99.github.io/PlayerHub/" target="_blank" rel="noopener" class="px-3.5 py-1.5 rounded-xl bg-steel text-navy hover:bg-cream transition shadow-sm">
+        <a href="https://ulti99.github.io/PlayerHub/?torneo=TOR-2026-01" target="_blank" rel="noopener" class="js-playerhub-link px-3.5 py-1.5 rounded-xl bg-steel text-navy hover:bg-cream transition shadow-sm">
           <i class="fa-solid fa-id-badge mr-1"></i> PlayerHub
         </a>
-        <a href="https://ulti99.github.io/Ultileague/Ultileague?torneo=TOR-2026-01&rol=publico&bloqueado=1" target="_blank" rel="noopener" class="px-3.5 py-1.5 rounded-xl bg-crimson text-cream hover:bg-red-700 transition shadow-sm">
+        <a href="https://ulti99.github.io/Ultileague/Ultileague?torneo=TOR-2026-01&rol=publico&bloqueado=1" target="_blank" rel="noopener" class="js-ultileague-link px-3.5 py-1.5 rounded-xl bg-crimson text-cream hover:bg-red-700 transition shadow-sm">
           <i class="fa-solid fa-bolt mr-1"></i> En Vivo
         </a>
       </nav>
@@ -89,26 +89,35 @@
           </p>
 
           <div class="flex flex-wrap gap-3 pt-1">
-            <a href="https://ulti99.github.io/Ultileague/Ultileague?torneo=TOR-2026-01&rol=publico&bloqueado=1" target="_blank" rel="noopener" class="px-5 py-3 rounded-2xl bg-crimson hover:bg-red-700 text-cream text-xs sm:text-sm font-extrabold shadow-lg hover:-translate-y-0.5 transition">
+            <a href="https://ulti99.github.io/Ultileague/Ultileague?torneo=TOR-2026-01&rol=publico&bloqueado=1" target="_blank" rel="noopener" class="js-ultileague-link px-5 py-3 rounded-2xl bg-crimson hover:bg-red-700 text-cream text-xs sm:text-sm font-extrabold shadow-lg hover:-translate-y-0.5 transition">
               <i class="fa-solid fa-trophy mr-2"></i> Ver Torneo en Vivo
             </a>
-            <a href="https://ulti99.github.io/PlayerHub/?torneo=TOR-2026-01" target="_blank" rel="noopener" class="px-5 py-3 rounded-2xl bg-cream hover:bg-white text-navy text-xs sm:text-sm font-extrabold shadow-lg hover:-translate-y-0.5 transition">
+            <a href="https://ulti99.github.io/PlayerHub/?torneo=TOR-2026-01" target="_blank" rel="noopener" class="js-playerhub-link px-5 py-3 rounded-2xl bg-cream hover:bg-white text-navy text-xs sm:text-sm font-extrabold shadow-lg hover:-translate-y-0.5 transition">
               <i class="fa-solid fa-chart-line mr-2"></i> Explorar PlayerHub
             </a>
           </div>
         </div>
 
-        <!-- PANEL LATERAL: DESTACADO EN VIVO -->
+        <!-- PANEL LATERAL: SELECTOR DE TORNEO ACTIVO -->
         <div class="lg:col-span-5">
           <div class="bg-white/10 backdrop-blur-md rounded-3xl p-5 border border-white/15 shadow-2xl space-y-4">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-black uppercase tracking-wider text-steel">Torneo Destacado</span>
-              <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-crimson text-cream">ACTIVO</span>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-black uppercase tracking-wider text-steel">Torneo Activo en el Hub</span>
+              <span id="activeTournamentBadge" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-crimson text-cream">ACTIVO</span>
             </div>
+
+            <div class="space-y-2">
+              <label for="activeTournamentSelect" class="block text-[10px] font-bold uppercase tracking-wider text-cream/70">Cambiar torneo en toda la página</label>
+              <select id="activeTournamentSelect" onchange="setActiveTournament(this.value)" class="w-full rounded-xl bg-navyDeep/90 border border-steel/40 text-cream text-xs font-extrabold px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-crimson">
+                <option value="TOR-2026-01">TOR-2026-01 · Copa Santiago 2026</option>
+              </select>
+            </div>
+
             <div>
-              <h2 class="text-xl font-black">Copa Santiago 2026</h2>
-              <p class="text-xs text-cream/75 mt-0.5"><i class="fa-solid fa-location-dot text-crimson mr-1"></i> Santiago, RM · Fixture público bloqueado</p>
+              <h2 id="activeTournamentTitle" class="text-xl font-black">Copa Santiago 2026</h2>
+              <p id="activeTournamentMeta" class="text-xs text-cream/75 mt-0.5"><i class="fa-solid fa-location-dot text-crimson mr-1"></i> Santiago, RM · Fixture público bloqueado</p>
             </div>
+
             <div class="grid grid-cols-3 gap-2.5 text-center pt-1">
               <div class="bg-navyDeep/70 rounded-2xl p-3 border border-steel/20">
                 <div id="statEventsCount" class="text-2xl font-black text-cream">—</div>
@@ -132,7 +141,7 @@
 
       <!-- ACCESOS RÁPIDOS POR ROL -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-2">
-        <a href="https://ulti99.github.io/PlayerHub/" target="_blank" rel="noopener" class="group bg-white/10 hover:bg-white/15 border border-white/15 rounded-2xl p-4 transition flex items-center gap-3.5">
+        <a href="https://ulti99.github.io/PlayerHub/?torneo=TOR-2026-01" target="_blank" rel="noopener" class="js-playerhub-link group bg-white/10 hover:bg-white/15 border border-white/15 rounded-2xl p-4 transition flex items-center gap-3.5">
           <div class="w-11 h-11 rounded-xl bg-steel/25 flex items-center justify-center text-steel group-hover:scale-110 transition">
             <i class="fa-solid fa-person-running text-lg"></i>
           </div>
@@ -141,7 +150,7 @@
             <div class="text-[11px] text-cream/75">Stats, trayectoria y Stories</div>
           </div>
         </a>
-        <a href="https://ulti99.github.io/Ultileague/Ultileague?torneo=TOR-2026-01&rol=publico&bloqueado=1" target="_blank" rel="noopener" class="group bg-white/10 hover:bg-white/15 border border-white/15 rounded-2xl p-4 transition flex items-center gap-3.5">
+        <a href="https://ulti99.github.io/Ultileague/Ultileague?torneo=TOR-2026-01&rol=publico&bloqueado=1" target="_blank" rel="noopener" class="js-ultileague-link group bg-white/10 hover:bg-white/15 border border-white/15 rounded-2xl p-4 transition flex items-center gap-3.5">
           <div class="w-11 h-11 rounded-xl bg-crimson/25 flex items-center justify-center text-crimson group-hover:scale-110 transition">
             <i class="fa-solid fa-tv text-lg"></i>
           </div>
@@ -198,5 +207,598 @@
           <h2 class="text-2xl sm:text-3xl font-black mt-1.5 tracking-tight">Torneos en Ultileague</h2>
           <p class="text-xs sm:text-sm text-navy/70">Consolidado por torneo desde <strong>PARTIDOS</strong>, <strong>EST_HISTORICAS</strong> y <strong>EVENTOS</strong> con enlace directo a la vista pública bloqueada.</p>
         </div>
-        <a href="https://ulti99.github.io/Ultileague/Ultileague?torneo=TOR-2026-01&rol=publico&bloqueado=1" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-navy hover:bg-crimson text-cream text-xs font-extrabold shadow-sm transition">
-          Abrir Ultileague <i class="fa-solid fa-arrow-up-right-from-square ml
+        <a href="https://ulti99.github.io/Ultileague/Ultileague?torneo=TOR-2026-01&rol=publico&bloqueado=1" target="_blank" rel="noopener" class="js-ultileague-link px-4 py-2 rounded-xl bg-navy hover:bg-crimson text-cream text-xs font-extrabold shadow-sm transition">
+          Abrir Ultileague <i class="fa-solid fa-arrow-up-right-from-square ml-1 text-[10px]"></i>
+        </a>
+      </div>
+      <div id="tournamentsSummaryGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-xs"></div>
+    </section>
+
+    <!-- RESULTADOS RECIENTES (ESTILO SCOREBOARD) -->
+    <section id="resultados" class="space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span class="text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-navy text-cream">Marcadores</span>
+          <h2 class="text-2xl sm:text-3xl font-black mt-1.5 tracking-tight">Últimos Resultados — Ultileague</h2>
+          <p class="text-xs sm:text-sm text-navy/70">Sincronizado desde <strong>PARTIDOS</strong> (con respaldo automático en <strong>EST_HISTORICAS</strong>).</p>
+        </div>
+        <a href="https://ulti99.github.io/Ultileague/Ultileague?torneo=TOR-2026-01&rol=publico&bloqueado=1" target="_blank" rel="noopener" class="js-ultileague-link px-4 py-2 rounded-xl bg-crimson hover:bg-red-700 text-cream text-xs font-extrabold shadow-sm transition">
+          Ver fixture completo <i class="fa-solid fa-arrow-up-right-from-square ml-1 text-[10px]"></i>
+        </a>
+      </div>
+      <div id="resultsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-xs"></div>
+    </section>
+
+    <!-- CLUBES LOCALES -->
+    <section id="clubes" class="space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span class="text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-steel/25 text-navy">Comunidad</span>
+          <h2 class="text-2xl sm:text-3xl font-black mt-1.5 tracking-tight">Clubes y Equipos Locales</h2>
+          <p class="text-xs sm:text-sm text-navy/70">Encuentra dónde entrenar, qué divisiones juegan y cómo solicitar tu pase.</p>
+        </div>
+        <a href="https://ulti99.github.io/PlayerHub/?torneo=TOR-2026-01" target="_blank" rel="noopener" class="js-playerhub-link px-4 py-2 rounded-xl bg-navy hover:bg-crimson text-cream text-xs font-extrabold transition">
+          Solicitar unirme en PlayerHub <i class="fa-solid fa-user-plus ml-1"></i>
+        </a>
+      </div>
+      <div id="clubsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs"></div>
+    </section>
+
+    <!-- REGLAS WFDF & SPIRIT OF THE GAME (SOTG) -->
+    <section id="sotg" class="bg-white/95 rounded-3xl p-6 sm:p-8 border border-steel/40 shadow-sm space-y-6">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <span class="text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">Auto-arbitraje & Fair Play</span>
+          <h2 class="text-2xl sm:text-3xl font-black mt-1.5 tracking-tight">Reglas WFDF & Spirit of the Game</h2>
+          <p class="text-xs sm:text-sm text-navy/70 max-w-2xl">El Ultimate Frisbee se juega sin árbitros: cada jugador es responsable de conocer las reglas, respetar al rival y mantener el espíritu deportivo.</p>
+        </div>
+        <a href="https://sites.google.com/view/fechidiv" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-navy hover:bg-crimson text-cream text-xs font-extrabold transition">
+          Portal FECHIDIV <i class="fa-solid fa-arrow-up-right-from-square ml-1 text-[10px]"></i>
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+        <div class="p-5 rounded-2xl bg-cream/60 border border-steel/30 space-y-2">
+          <div class="w-10 h-10 rounded-xl bg-navy text-cream flex items-center justify-center">
+            <i class="fa-solid fa-scale-balanced text-base"></i>
+          </div>
+          <h3 class="font-black text-sm text-navy">5 Pilares del SOTG</h3>
+          <p class="text-navy/75 leading-relaxed">Conocimiento de reglas, evitar faltas y contacto físico, imparcialidad, actitud positiva y comunicación respetuosa en cancha.</p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-cream/60 border border-steel/30 space-y-2">
+          <div class="w-10 h-10 rounded-xl bg-crimson text-cream flex items-center justify-center">
+            <i class="fa-solid fa-book-open text-base"></i>
+          </div>
+          <h3 class="font-black text-sm text-navy">Reglas Oficiales WFDF</h3>
+          <p class="text-navy/75 leading-relaxed">Consulta el reglamento oficial, señales de mano y resolución de llamadas (faltas, travels, picks y conteo de stall).</p>
+          <a href="https://rules.wfdf.org/" target="_blank" rel="noopener" class="inline-flex items-center font-extrabold text-crimson hover:underline pt-1">
+            Ir a rules.wfdf.org <i class="fa-solid fa-arrow-up-right-from-square ml-1 text-[10px]"></i>
+          </a>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-cream/60 border border-steel/30 space-y-2">
+          <div class="w-10 h-10 rounded-xl bg-steel text-navy flex items-center justify-center">
+            <i class="fa-solid fa-graduation-cap text-base"></i>
+          </div>
+          <h3 class="font-black text-sm text-navy">Formación & Clínicas</h3>
+          <p class="text-navy/75 leading-relaxed">Recursos para capitanes de espíritu, monitores deportivos y jugadores nuevos que están dando sus primeros pasos en la disciplina.</p>
+          <a href="https://wfdf.sport/" target="_blank" rel="noopener" class="inline-flex items-center font-extrabold text-navy hover:text-crimson transition pt-1">
+            Recursos WFDF <i class="fa-solid fa-arrow-up-right-from-square ml-1 text-[10px]"></i>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- DISC GOLF LOCAL -->
+    <section id="discgolf" class="bg-navy text-cream rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden space-y-6">
+      <div class="disc-ring w-64 h-64 rounded-full absolute -bottom-20 -right-16 pointer-events-none"></div>
+      <div class="relative z-10 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <span class="text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-crimson text-cream">Precisión & Comunidad</span>
+          <h2 class="text-2xl sm:text-3xl font-black mt-1.5 tracking-tight">Disc Golf Local</h2>
+          <p class="text-xs sm:text-sm text-cream/75">Spots, ligas semanales y formatos abiertos para sumarte aunque nunca hayas lanzado.</p>
+        </div>
+      </div>
+      <div id="discGolfGrid" class="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs"></div>
+    </section>
+
+    <!-- CENTRO DE ORGANIZADORES -->
+    <section id="organizadores" class="bg-white/95 rounded-3xl p-6 sm:p-8 border border-steel/40 shadow-sm space-y-6">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <span class="text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-steel/25 text-navy">Para Clubes & Ligas</span>
+          <h2 class="text-2xl font-black mt-1.5 tracking-tight">Cómo funciona nuestro ecosistema</h2>
+        </div>
+        <span class="text-[11px] font-bold text-navy/65">4 pasos simples</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+        <div class="p-4 rounded-2xl bg-cream/60 border border-steel/30 space-y-1.5">
+          <div class="w-8 h-8 rounded-lg bg-crimson text-cream flex items-center justify-center font-black">1</div>
+          <div class="font-black text-sm text-navy pt-1">Rosters & Pases</div>
+          <p class="text-navy/75">Centraliza solicitudes y aprueba membresías en <strong>PlayerHub</strong>.</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-cream/60 border border-steel/30 space-y-1.5">
+          <div class="w-8 h-8 rounded-lg bg-navy text-cream flex items-center justify-center font-black">2</div>
+          <div class="font-black text-sm text-navy pt-1">Fixture Público</div>
+          <p class="text-navy/75">Comparte el enlace bloqueado de <strong>Ultileague</strong> para seguimiento en cancha.</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-cream/60 border border-steel/30 space-y-1.5">
+          <div class="w-8 h-8 rounded-lg bg-steel text-navy flex items-center justify-center font-black">3</div>
+          <div class="font-black text-sm text-navy pt-1">Cierre Histórico</div>
+          <p class="text-navy/75">Guarda partidos y estadísticas sin duplicados en Google Sheets.</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-cream/60 border border-steel/30 space-y-1.5">
+          <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-black">4</div>
+          <div class="font-black text-sm text-navy pt-1">Comunidad Viral</div>
+          <p class="text-navy/75">Cada atleta revisa su evolución y descarga su tarjeta para Stories.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- BANNER CTA FINAL -->
+    <section class="rounded-3xl bg-gradient-to-r from-crimson to-[#9B1018] text-cream p-6 sm:p-8 shadow-lg flex flex-wrap items-center justify-between gap-4">
+      <div class="space-y-1">
+        <h2 class="text-xl sm:text-2xl font-black tracking-tight">¿Listo para tu próximo torneo?</h2>
+        <p class="text-xs sm:text-sm text-cream/90">Revisa tus estadísticas históricas, desbloquea insignias y comparte tu tarjeta de rendimiento.</p>
+      </div>
+      <a href="https://ulti99.github.io/PlayerHub/?torneo=TOR-2026-01" target="_blank" rel="noopener" class="js-playerhub-link px-5 py-3 rounded-2xl bg-cream hover:bg-white text-navy text-xs sm:text-sm font-black shadow-md transition whitespace-nowrap">
+        Abrir PlayerHub ahora <i class="fa-solid fa-arrow-right ml-1.5"></i>
+      </a>
+    </section>
+
+  </main>
+
+  <footer class="bg-navyDeep text-cream/75 text-xs py-6 px-4 border-t border-steel/20">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2 font-bold">
+        <i class="fa-solid fa-compact-disc text-crimson"></i>
+        <span>Disco Volador Chile · Ultimate Frisbee & Disc Golf</span>
+      </div>
+      <div class="flex gap-5 font-semibold flex-wrap">
+        <a href="https://ulti99.github.io/PlayerHub/?torneo=TOR-2026-01" target="_blank" rel="noopener" class="js-playerhub-link hover:text-cream transition">PlayerHub</a>
+        <a href="https://ulti99.github.io/Ultileague/Ultileague?torneo=TOR-2026-01&rol=publico&bloqueado=1" target="_blank" rel="noopener" class="js-ultileague-link hover:text-cream transition">Ultileague</a>
+        <a href="#torneos" class="hover:text-cream transition">Torneos</a>
+        <a href="#clubes" class="hover:text-cream transition">Clubes</a>
+        <a href="#sotg" class="hover:text-cream transition">Reglas & SOTG</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbx9NsdcyjahL18KnBBe3S0sAeSQw_tLZgnhQJlWWj4VnVcs2yzfBZsKvnKuWp19y1wY/exec';
+    const PLAYERHUB_URL = 'https://ulti99.github.io/PlayerHub/';
+    const ULTILEAGUE_BASE = 'https://ulti99.github.io/Ultileague/Ultileague';
+    const ACTIVE_TORNEO_KEY = 'discochile_active_tournament';
+
+    function buildUltileagueUrl(torneoId) {
+      const id = String(torneoId || 'TOR-2026-01').trim() || 'TOR-2026-01';
+      return `${ULTILEAGUE_BASE}?torneo=${encodeURIComponent(id)}&rol=publico&bloqueado=1`;
+    }
+
+    function buildPlayerHubUrl(torneoId) {
+      const id = String(torneoId || 'TOR-2026-01').trim() || 'TOR-2026-01';
+      return `${PLAYERHUB_URL}?torneo=${encodeURIComponent(id)}`;
+    }
+
+    const FALLBACK_EVENTS = [
+      {
+        evento_id: 'TOR-2026-01',
+        disciplina: 'ULTIMATE',
+        titulo: 'Copa Santiago 2026',
+        ciudad: 'Santiago, RM',
+        fecha: '2026-12-26',
+        estado: 'Activo',
+        url: buildUltileagueUrl('TOR-2026-01'),
+        cta: 'Abrir en Ultileague',
+        notas: 'Seguimiento en vivo · Mixto 7v7'
+      },
+      {
+        evento_id: 'DG-VERANO-01',
+        disciplina: 'DISCGOLF',
+        titulo: 'Circuito Metropolitano — Fecha de Verano',
+        ciudad: 'Santiago, RM',
+        fecha: '2027-01-10',
+        estado: 'Próximo',
+        url: buildPlayerHubUrl('DG-VERANO-01'),
+        cta: 'Ver inscripciones',
+        notas: 'Categoría abierta y principiantes'
+      },
+      {
+        evento_id: 'ULT-PLAYA-02',
+        disciplina: 'ULTIMATE',
+        titulo: 'Beach Ultimate Litoral',
+        ciudad: 'Región de Valparaíso',
+        fecha: '2027-02-06',
+        estado: 'Convocatoria',
+        url: buildPlayerHubUrl('ULT-PLAYA-02'),
+        cta: 'Solicitar pase',
+        notas: 'Formato playa 5v5'
+      }
+    ];
+
+    const LOCAL_CLUBS = [
+      { name: 'Clovers', city: 'Santiago, RM', divisions: 'Mixto · Femenino · Open', badge: 'Club' },
+      { name: 'Ultimate UC', city: 'Santiago, RM', divisions: 'Universitario · Taller', badge: 'Uni' },
+      { name: 'Gravedad Zero', city: 'Santiago, RM', divisions: 'Mixto · Open', badge: 'Club' },
+      { name: 'Frisbulls / Fristyle', city: 'RM & Regiones', divisions: 'Mixto · Desarrollo', badge: 'Comunidad' }
+    ];
+
+    const DISC_GOLF_SPOTS = [
+      { name: 'Layout Parque Urbano (Demo)', format: '9 hoyos · Par 27', notes: 'Ideal para clínicas de backhand/forehand y rondas flexibles de fin de semana.' },
+      { name: 'Putting League Nocturna', format: 'Formato parejas · C1/C2', notes: 'Registro rápido de rondas y tabla de posiciones comunitaria.' }
+    ];
+
+    let events = [];
+    let cachedPartidos = [];
+    let cachedStats = [];
+    let tournamentOptions = [];
+    let activeSport = 'ALL';
+    let activeTournamentId =
+      new URLSearchParams(window.location.search).get('torneo') ||
+      localStorage.getItem(ACTIVE_TORNEO_KEY) ||
+      'TOR-2026-01';
+
+    function normRow(row) {
+      const out = {};
+      Object.keys(row || {}).forEach(k => { out[String(k).trim().toLowerCase()] = row[k]; });
+      return out;
+    }
+
+    function setSyncBadge(text, isLive) {
+      const el = document.getElementById('syncStatus');
+      if (!el) return;
+      el.textContent = text;
+      el.className = isLive
+        ? 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300'
+        : 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300';
+    }
+
+    function buildTournamentCatalog(evList, partidos, rawStats) {
+      const map = new Map();
+      const ensure = (id, name, status = 'Activo', city = 'Chile', url = '') => {
+        const key = String(id || name || 'TOR-2026-01').trim();
+        if (!map.has(key)) {
+          map.set(key, {
+            id: key,
+            name: String(name || key).trim(),
+            status: status || 'Activo',
+            city: city || 'Chile',
+            matches: 0,
+            goals: 0,
+            teams: new Set(),
+            url: url || buildUltileagueUrl(key)
+          });
+        }
+        return map.get(key);
+      };
+
+      (evList || [])
+        .filter(e => String(e.disciplina || 'ULTIMATE').toUpperCase() === 'ULTIMATE')
+        .forEach(e => {
+          const id = e.evento_id || e.titulo;
+          const u = String(e.url || '').includes('Ultileague') ? e.url : buildUltileagueUrl(id);
+          ensure(id, e.titulo || id, e.estado || 'Activo', e.ciudad || 'Chile', u);
+        });
+
+      (partidos || []).forEach(p => {
+        const t = ensure(p.id_torneo || p.nombre_torneo, p.nombre_torneo || p.id_torneo, p.estado || 'Activo', p.cancha || 'Chile', p.url_ultileague);
+        t.matches += 1;
+        t.goals += (Number(p.goles_a) || 0) + (Number(p.goles_b) || 0);
+        if (p.equipo_a) t.teams.add(String(p.equipo_a).trim());
+        if (p.equipo_b) t.teams.add(String(p.equipo_b).trim());
+      });
+
+      if (!partidos.length) {
+        (rawStats || []).forEach(r => {
+          const t = ensure(r.id_torneo || r.nombre_torneo, r.nombre_torneo || r.id_torneo, 'Activo', 'Chile');
+          t.goals += Number(r.goles) || 0;
+          if (r.equipo) t.teams.add(String(r.equipo).trim());
+          if (r.rival) t.teams.add(String(r.rival).trim());
+        });
+      }
+
+      if (!map.size) {
+        ensure('TOR-2026-01', 'Copa Santiago 2026', 'Activo', 'Santiago, RM', buildUltileagueUrl('TOR-2026-01'));
+      }
+
+      return Array.from(map.values());
+    }
+
+    function populateTournamentSelector() {
+      const sel = document.getElementById('activeTournamentSelect');
+      if (!sel) return;
+
+      if (!tournamentOptions.some(t => t.id === activeTournamentId)) {
+        activeTournamentId = tournamentOptions[0]?.id || 'TOR-2026-01';
+      }
+
+      sel.innerHTML = tournamentOptions
+        .map(t => `<option value="${t.id}">${t.id} · ${t.name}</option>`)
+        .join('');
+      sel.value = activeTournamentId;
+    }
+
+    function applyGlobalTournamentLinks() {
+      const current = tournamentOptions.find(t => t.id === activeTournamentId) || {
+        id: activeTournamentId,
+        name: 'Copa Santiago 2026',
+        status: 'Activo',
+        city: 'Santiago, RM',
+        matches: 0,
+        url: buildUltileagueUrl(activeTournamentId)
+      };
+
+      const ultiHref = current.url || buildUltileagueUrl(current.id);
+      const phHref = buildPlayerHubUrl(current.id);
+
+      document.querySelectorAll('.js-ultileague-link').forEach(a => { a.href = ultiHref; });
+      document.querySelectorAll('.js-playerhub-link').forEach(a => { a.href = phHref; });
+
+      const titleEl = document.getElementById('activeTournamentTitle');
+      const metaEl = document.getElementById('activeTournamentMeta');
+      const badgeEl = document.getElementById('activeTournamentBadge');
+      const matchesEl = document.getElementById('statMatchesCount');
+
+      if (titleEl) titleEl.textContent = current.name;
+      if (metaEl) metaEl.innerHTML = `<i class="fa-solid fa-location-dot text-crimson mr-1"></i> ${current.city} · Fixture público bloqueado`;
+      if (badgeEl) badgeEl.textContent = String(current.status || 'ACTIVO').toUpperCase();
+      if (matchesEl) {
+        const count = current.matches || new Set(
+          cachedStats
+            .filter(r => String(r.id_torneo || r.nombre_torneo || '').trim() === current.id)
+            .map(r => `${r.fecha_partido}|${r.equipo}|${r.rival}`)
+        ).size;
+        matchesEl.textContent = String(count || 0);
+      }
+    }
+
+    function setActiveTournament(torneoId) {
+      activeTournamentId = String(torneoId || 'TOR-2026-01').trim() || 'TOR-2026-01';
+      localStorage.setItem(ACTIVE_TORNEO_KEY, activeTournamentId);
+      applyGlobalTournamentLinks();
+      renderTournamentsSummary();
+    }
+
+    async function loadEventsFromSheet() {
+      setSyncBadge('Sincronizando...', false);
+      try {
+        const res = await fetch(`${API_URL}?_t=${Date.now()}`);
+        const json = await res.json();
+        const rawEvents = (json?.ok && Array.isArray(json?.data?.eventos)) ? json.data.eventos.map(normRow) : [];
+        const rawPartidos = (json?.ok && Array.isArray(json?.data?.partidos)) ? json.data.partidos.map(normRow) : [];
+        const rawStats = (json?.ok && Array.isArray(json?.data?.est_historicas)) ? json.data.est_historicas.map(normRow) : [];
+
+        cachedPartidos = rawPartidos;
+        cachedStats = rawStats;
+
+        const activeEvents = rawEvents
+          .filter(e => String(e.activo || 'SI').trim().toUpperCase() !== 'NO' && (e.titulo || e.evento_id))
+          .sort((a, b) => String(a.fecha || '').localeCompare(String(b.fecha || '')));
+
+        if (activeEvents.length) {
+          events = activeEvents;
+          setSyncBadge(`Sheet en vivo (${events.length})`, true);
+        } else {
+          events = FALLBACK_EVENTS;
+          setSyncBadge('Demo local (sin filas en EVENTOS)', false);
+        }
+
+        tournamentOptions = buildTournamentCatalog(events, cachedPartidos, cachedStats);
+        populateTournamentSelector();
+        applyGlobalTournamentLinks();
+        renderTournamentsSummary();
+        renderUltileagueResults(cachedPartidos, cachedStats);
+      } catch (err) {
+        events = FALLBACK_EVENTS;
+        cachedPartidos = [];
+        cachedStats = [];
+        setSyncBadge('Respaldo local', false);
+        tournamentOptions = buildTournamentCatalog(events, [], []);
+        populateTournamentSelector();
+        applyGlobalTournamentLinks();
+        renderTournamentsSummary();
+        renderUltileagueResults([], []);
+      }
+
+      document.getElementById('statEventsCount').textContent = String(events.length);
+      renderEvents();
+    }
+
+    function setSportFilter(sport) {
+      activeSport = sport;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const isSel = btn.dataset.sport === sport;
+        btn.className = isSel
+          ? 'filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-navy text-cream shadow-sm transition'
+          : 'filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-white border border-steel/40 hover:border-navy transition';
+      });
+      renderEvents();
+    }
+
+    function renderEvents() {
+      const list = activeSport === 'ALL'
+        ? events
+        : events.filter(e => String(e.disciplina || '').trim().toUpperCase() === activeSport);
+
+      document.getElementById('eventsGrid').innerHTML = list.length ? list.map(ev => {
+        const sport = String(ev.disciplina || 'ULTIMATE').trim().toUpperCase();
+        const tagCls = sport === 'ULTIMATE' ? 'bg-crimson text-cream' : 'bg-navy text-cream';
+        const dateLabel = String(ev.fecha || 'Por confirmar').slice(0, 10);
+        const targetUrl = String(ev.url || '').trim() || buildPlayerHubUrl(ev.evento_id || activeTournamentId);
+        const cta = String(ev.cta || 'Ver detalle').trim();
+
+        return `
+          <article class="bg-white rounded-2xl p-5 border border-steel/35 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between gap-4">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wide ${tagCls}">${sport}</span>
+                <span class="text-[11px] font-extrabold text-navy/65"><i class="fa-regular fa-calendar mr-1"></i>${dateLabel}</span>
+              </div>
+              <h3 class="text-base font-black leading-snug text-navy">${ev.titulo || ev.evento_id}</h3>
+              <p class="text-xs font-semibold text-navy/70"><i class="fa-solid fa-location-dot text-crimson mr-1"></i>${ev.ciudad || 'Chile'} · ${ev.estado || 'Próximo'}</p>
+              ${ev.notas ? `<p class="text-[11px] text-navy/65">${ev.notas}</p>` : ''}
+            </div>
+            <a href="${targetUrl}" target="_blank" rel="noopener" class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-navy hover:bg-crimson text-cream text-xs font-extrabold transition">
+              ${cta} <i class="fa-solid fa-arrow-up-right-from-square ml-1.5 text-[10px]"></i>
+            </a>
+          </article>
+        `;
+      }).join('') : '<p class="text-xs text-navy/60 col-span-3">No hay eventos cargados para esta disciplina.</p>';
+    }
+
+    function renderTournamentsSummary() {
+      const box = document.getElementById('tournamentsSummaryGrid');
+      if (!box) return;
+
+      const items = tournamentOptions.slice(0, 6);
+      box.innerHTML = items.map(t => {
+        const isActive = t.id === activeTournamentId;
+        const borderCls = isActive ? 'border-crimson ring-2 ring-crimson/25' : 'border-steel/35';
+        return `
+          <article class="bg-white rounded-2xl p-5 border ${borderCls} shadow-sm hover:shadow-lg transition flex flex-col justify-between gap-4">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-navy text-cream uppercase">${t.id}</span>
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${isActive ? 'bg-crimson text-cream' : 'bg-emerald-100 text-emerald-800'}">${isActive ? 'SELECCIONADO' : t.status}</span>
+              </div>
+              <h3 class="text-base font-black text-navy leading-snug">${t.name}</h3>
+              <div class="grid grid-cols-3 gap-2 text-center pt-1">
+                <div class="rounded-xl bg-cream/70 py-2">
+                  <div class="font-black text-navy text-sm">${t.matches}</div>
+                  <div class="text-[10px] text-navy/65">Partidos</div>
+                </div>
+                <div class="rounded-xl bg-cream/70 py-2">
+                  <div class="font-black text-crimson text-sm">${t.goals}</div>
+                  <div class="text-[10px] text-navy/65">Goles</div>
+                </div>
+                <div class="rounded-xl bg-cream/70 py-2">
+                  <div class="font-black text-steel text-sm">${t.teams.size}</div>
+                  <div class="text-[10px] text-navy/65">Equipos</div>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="setActiveTournament('${t.id}')" class="px-3 py-2 rounded-xl text-[11px] font-extrabold border border-steel/40 ${isActive ? 'bg-navy text-cream' : 'bg-white text-navy hover:bg-cream'} transition">
+                ${isActive ? 'Activo' : 'Fijar'}
+              </button>
+              <a href="${t.url}" target="_blank" rel="noopener" class="flex-1 inline-flex items-center justify-center px-3 py-2 rounded-xl bg-crimson hover:bg-red-700 text-cream font-extrabold transition">
+                Ultileague <i class="fa-solid fa-arrow-up-right-from-square ml-1.5 text-[10px]"></i>
+              </a>
+              <a href="${buildPlayerHubUrl(t.id)}" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-cream hover:bg-steel/25 text-navy font-extrabold border border-steel/40 transition">
+                Stats
+              </a>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderUltileagueResults(partidos, rawStats) {
+      const box = document.getElementById('resultsGrid');
+      if (!box) return;
+
+      if (partidos.length) {
+        const recent = [...partidos]
+          .sort((a, b) => String(b.fecha_partido || '').localeCompare(String(a.fecha_partido || '')))
+          .slice(0, 6);
+
+        box.innerHTML = recent.map(m => {
+          const torneoId = m.id_torneo || activeTournamentId;
+          const href = m.url_ultileague || buildUltileagueUrl(torneoId);
+          return `
+            <article class="bg-white rounded-2xl p-4 border border-steel/35 shadow-sm hover:shadow-lg transition space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-navy text-cream uppercase">${m.fase_temporada || 'Regular'}</span>
+                <span class="text-[11px] font-bold text-navy/60">${String(m.fecha_partido || '').slice(0, 10) || '—'}</span>
+              </div>
+              <div class="bg-cream/65 rounded-xl px-3 py-2.5 flex items-center justify-between gap-2 text-sm font-black">
+                <span class="truncate">${m.equipo_a || 'Equipo A'}</span>
+                <span class="px-2.5 py-0.5 rounded-lg bg-navy text-cream whitespace-nowrap">${m.goles_a ?? 0} - ${m.goles_b ?? 0}</span>
+                <span class="truncate text-right">${m.equipo_b || 'Equipo B'}</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 text-[11px]">
+                <span class="font-semibold text-navy/70 truncate">${m.nombre_torneo || torneoId}</span>
+                <a href="${href}" target="_blank" rel="noopener" class="font-extrabold text-crimson hover:underline whitespace-nowrap">
+                  Detalle <i class="fa-solid fa-arrow-up-right-from-square ml-0.5 text-[9px]"></i>
+                </a>
+              </div>
+            </article>
+          `;
+        }).join('');
+        return;
+      }
+
+      if (!rawStats.length) {
+        box.innerHTML = '<div class="col-span-3 bg-white/80 rounded-2xl p-6 text-center text-navy/65 border border-steel/30">Sin resultados cerrados todavía.</div>';
+        return;
+      }
+
+      const map = new Map();
+      rawStats.forEach(r => {
+        const fecha = String(r.fecha_partido || '').slice(0, 10);
+        const torneo = String(r.nombre_torneo || r.id_torneo || 'Torneo').trim();
+        const equipo = String(r.equipo || '').trim();
+        const rival = String(r.rival || '').trim();
+        const fase = String(r.fase_temporada || 'Regular').trim();
+        const key = `${fecha}|${torneo}|${equipo}|${rival}|${fase}`;
+        if (!map.has(key)) map.set(key, { fecha, torneo, equipo, rival, fase, goles: 0, asistencias: 0, defensas: 0 });
+        const m = map.get(key);
+        m.goles += Number(r.goles) || 0;
+        m.asistencias += Number(r.asistencias) || 0;
+        m.defensas += Number(r.defensas) || 0;
+      });
+
+      const matches = Array.from(map.values())
+        .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)))
+        .slice(0, 6);
+
+      box.innerHTML = matches.map(m => `
+        <article class="bg-white rounded-2xl p-4 border border-steel/35 shadow-sm hover:shadow-lg transition space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-navy text-cream uppercase">${m.fase}</span>
+            <span class="text-[11px] font-bold text-navy/60">${m.fecha || '—'}</span>
+          </div>
+          <div class="text-sm font-black text-navy">${m.equipo} <span class="text-crimson">vs.</span> ${m.rival}</div>
+          <div class="text-[11px] font-semibold text-navy/70">${m.torneo}</div>
+          <div class="grid grid-cols-3 gap-2 pt-1 text-center">
+            <div class="rounded-xl bg-cream/70 py-1.5"><div class="font-black text-crimson">${m.goles}</div><div class="text-[10px] text-navy/65">Goles</div></div>
+            <div class="rounded-xl bg-cream/70 py-1.5"><div class="font-black text-navy">${m.asistencias}</div><div class="text-[10px] text-navy/65">Asist.</div></div>
+            <div class="rounded-xl bg-cream/70 py-1.5"><div class="font-black text-steel">${m.defensas}</div><div class="text-[10px] text-navy/65">Def.</div></div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function renderClubs() {
+      document.getElementById('clubsGrid').innerHTML = LOCAL_CLUBS.map(c => `
+        <article class="bg-white rounded-2xl p-4 border border-steel/35 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-black text-sm text-navy">${c.name}</span>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-cream border border-steel/40 text-navy">${c.badge}</span>
+          </div>
+          <div class="text-[11px] font-semibold text-navy/70"><i class="fa-solid fa-location-dot text-crimson mr-1"></i>${c.city}</div>
+          <div class="text-[11px] text-navy/65">${c.divisions}</div>
+        </article>
+      `).join('');
+    }
+
+    function renderDiscGolf() {
+      document.getElementById('discGolfGrid').innerHTML = DISC_GOLF_SPOTS.map(s => `
+        <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-5 border border-white/15 hover:bg-white/15 transition space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="font-black text-base text-cream">${s.name}</div>
+            <i class="fa-solid fa-bullseye text-crimson text-lg"></i>
+          </div>
+          <div class="text-[11px] font-extrabold text-steel uppercase tracking-wide">${s.format}</div>
+          <p class="text-xs text-cream/80">${s.notes}</p>
+        </div>
+      `).join('');
+    }
+
+    renderClubs();
+    renderDiscGolf();
+    loadEventsFromSheet();
+  </script>
+</body>
+</html>
