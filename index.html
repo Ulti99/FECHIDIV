@@ -27,6 +27,7 @@
       </a>
       <nav class="flex items-center gap-2 text-xs font-bold flex-wrap">
         <a href="#calendario" class="px-3 py-1.5 rounded-lg hover:bg-cream/10">Calendario</a>
+        <a href="#resultados" class="px-3 py-1.5 rounded-lg hover:bg-cream/10">Resultados</a>
         <a href="#organizadores" class="px-3 py-1.5 rounded-lg hover:bg-cream/10">Organizadores</a>
         <a href="#discgolf" class="px-3 py-1.5 rounded-lg hover:bg-cream/10">Disc Golf</a>
         <a href="https://ulti99.github.io/PlayerHub/" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-steel text-navy hover:bg-steel/85">PlayerHub</a>
@@ -50,7 +51,7 @@
           <a href="https://ulti99.github.io/Ultileague/Ultileague?torneo=TOR-2026-01&rol=publico&bloqueado=1" target="_blank" rel="noopener" class="px-4 py-2.5 rounded-xl bg-crimson hover:bg-crimson/90 text-cream text-xs font-extrabold">
             <i class="fa-solid fa-trophy mr-1.5"></i> Ver Torneo Activo (Ultileague)
           </a>
-          <a href="https://ulti99.github.io/PlayerHub/" target="_blank" rel="noopener" class="px-4 py-2.5 rounded-xl bg-cream text-navy hover:bg-cream/90 text-xs font-extrabold">
+          <a href="https://ulti99.github.io/PlayerHub/?torneo=TOR-2026-01" target="_blank" rel="noopener" class="px-4 py-2.5 rounded-xl bg-cream text-navy hover:bg-cream/90 text-xs font-extrabold">
             <i class="fa-solid fa-id-badge mr-1.5"></i> Abrir PlayerHub
           </a>
         </div>
@@ -98,6 +99,20 @@
         </div>
       </div>
       <div id="eventsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- RESULTADOS RECIENTES DE ULTILEAGUE -->
+    <section id="resultados" class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-black"><i class="fa-solid fa-trophy text-crimson mr-1.5"></i> Resultados recientes — Ultileague</h2>
+          <p class="text-xs text-navy/70">Lee marcadores oficiales de <strong>PARTIDOS</strong> (con respaldo en <strong>EST_HISTORICAS</strong>).</p>
+        </div>
+        <a href="https://ulti99.github.io/Ultileague/Ultileague?torneo=TOR-2026-01&rol=publico&bloqueado=1" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-crimson text-cream text-xs font-bold hover:bg-crimson/90">
+          Ver fixture completo
+        </a>
+      </div>
+      <div id="resultsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-xs"></div>
     </section>
 
     <!-- ORGANIZADORES -->
@@ -215,9 +230,9 @@
       try {
         const res = await fetch(`${API_URL}?_t=${Date.now()}`);
         const json = await res.json();
-        const rawEvents = (json && json.ok && json.data && Array.isArray(json.data.eventos))
-          ? json.data.eventos.map(normRow)
-          : [];
+        const rawEvents = (json?.ok && Array.isArray(json?.data?.eventos)) ? json.data.eventos.map(normRow) : [];
+        const rawPartidos = (json?.ok && Array.isArray(json?.data?.partidos)) ? json.data.partidos.map(normRow) : [];
+        const rawStats = (json?.ok && Array.isArray(json?.data?.est_historicas)) ? json.data.est_historicas.map(normRow) : [];
 
         const activeEvents = rawEvents
           .filter(e => String(e.activo || 'SI').trim().toUpperCase() !== 'NO' && (e.titulo || e.evento_id))
@@ -230,9 +245,12 @@
           events = FALLBACK_EVENTS;
           setSyncBadge('Demo local (sin filas en EVENTOS)', false);
         }
+
+        renderUltileagueResults(rawPartidos, rawStats);
       } catch (err) {
         events = FALLBACK_EVENTS;
         setSyncBadge('Respaldo local', false);
+        renderUltileagueResults([], []);
       }
 
       document.getElementById('statEventsCount').textContent = String(events.length);
@@ -243,25 +261,19 @@
       activeSport = sport;
       document.querySelectorAll('.filter-btn').forEach(btn => {
         const isSel = btn.dataset.sport === sport;
-        btn.className = isSel
-          ? 'filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-navy text-cream'
-          : 'filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-steel/40';
+        btn.className = isSel ? 'filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-navy text-cream' : 'filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-steel/40';
       });
       renderEvents();
     }
 
     function renderEvents() {
-      const list = activeSport === 'ALL'
-        ? events
-        : events.filter(e => String(e.disciplina || '').trim().toUpperCase() === activeSport);
-
+      const list = activeSport === 'ALL' ? events : events.filter(e => String(e.disciplina || '').trim().toUpperCase() === activeSport);
       document.getElementById('eventsGrid').innerHTML = list.length ? list.map(ev => {
         const sport = String(ev.disciplina || 'ULTIMATE').trim().toUpperCase();
         const tagCls = sport === 'ULTIMATE' ? 'bg-crimson text-cream' : 'bg-navy text-cream';
         const dateLabel = String(ev.fecha || 'Por confirmar').slice(0, 10);
         const targetUrl = String(ev.url || '').trim() || PLAYERHUB_URL;
         const cta = String(ev.cta || 'Ver detalle').trim();
-
         return `
           <article class="bg-white/95 rounded-2xl p-4 border border-steel/40 shadow-sm flex flex-col justify-between gap-3">
             <div class="space-y-1.5">
@@ -279,6 +291,80 @@
           </article>
         `;
       }).join('') : '<p class="text-xs text-navy/60 col-span-3">No hay eventos cargados para esta disciplina.</p>';
+    }
+
+    function renderUltileagueResults(partidos, rawStats) {
+      const box = document.getElementById('resultsGrid');
+      if (!box) return;
+
+      if (partidos.length) {
+        const recent = [...partidos]
+          .sort((a, b) => String(b.fecha_partido || '').localeCompare(String(a.fecha_partido || '')))
+          .slice(0, 6);
+
+        box.innerHTML = recent.map(m => {
+          const torneoId = m.id_torneo || 'TOR-2026-01';
+          const href = m.url_ultileague || `https://ulti99.github.io/Ultileague/Ultileague?torneo=${encodeURIComponent(torneoId)}&rol=publico&bloqueado=1`;
+          return `
+            <article class="bg-white/95 rounded-2xl p-4 border border-steel/40 shadow-sm space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-navy text-cream">${m.fase_temporada || 'Regular'}</span>
+                <span class="text-[11px] font-bold text-navy/65">${String(m.fecha_partido || '').slice(0, 10) || '—'}</span>
+              </div>
+              <div class="text-sm font-black text-navy flex items-center justify-between gap-2">
+                <span>${m.equipo_a || 'Equipo A'}</span>
+                <span class="px-2 py-0.5 rounded-lg bg-cream text-crimson font-black">${m.goles_a ?? 0} - ${m.goles_b ?? 0}</span>
+                <span>${m.equipo_b || 'Equipo B'}</span>
+              </div>
+              <div class="text-[11px] font-semibold text-navy/70">${m.nombre_torneo || torneoId}${m.cancha ? ` · ${m.cancha}` : ''}</div>
+              <a href="${href}" target="_blank" rel="noopener" class="inline-flex items-center text-[11px] font-bold text-crimson hover:underline">
+                Ver en Ultileague <i class="fa-solid fa-arrow-up-right-from-square ml-1 text-[10px]"></i>
+              </a>
+            </article>
+          `;
+        }).join('');
+        return;
+      }
+
+      if (!rawStats.length) {
+        box.innerHTML = '<p class="text-xs text-navy/60 col-span-3">Sin resultados cerrados todavía.</p>';
+        return;
+      }
+
+      const map = new Map();
+      rawStats.forEach(r => {
+        const fecha = String(r.fecha_partido || '').slice(0, 10);
+        const torneo = String(r.nombre_torneo || r.id_torneo || 'Torneo').trim();
+        const equipo = String(r.equipo || '').trim();
+        const rival = String(r.rival || '').trim();
+        const fase = String(r.fase_temporada || 'Regular').trim();
+        const key = `${fecha}|${torneo}|${equipo}|${rival}|${fase}`;
+        if (!map.has(key)) map.set(key, { fecha, torneo, equipo, rival, fase, goles: 0, asistencias: 0, defensas: 0 });
+        const m = map.get(key);
+        m.goles += Number(r.goles) || 0;
+        m.asistencias += Number(r.asistencias) || 0;
+        m.defensas += Number(r.defensas) || 0;
+      });
+
+      const matches = Array.from(map.values())
+        .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)))
+        .slice(0, 6);
+
+      box.innerHTML = matches.map(m => `
+        <article class="bg-white/95 rounded-2xl p-4 border border-steel/40 shadow-sm space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-navy text-cream">${m.fase}</span>
+            <span class="text-[11px] font-bold text-navy/65">${m.fecha || '—'}</span>
+          </div>
+          <div class="text-sm font-black text-navy">${m.equipo} <span class="text-crimson">vs.</span> ${m.rival}</div>
+          <div class="text-[11px] font-semibold text-navy/70">${m.torneo}</div>
+          <div class="grid grid-cols-3 gap-2 pt-1 text-center">
+            <div class="rounded-xl bg-cream/60 py-1.5"><div class="font-black text-crimson">${m.goles}</div><div class="text-[10px] text-navy/65">Goles</div></div>
+            <div class="rounded-xl bg-cream/60 py-1.5"><div class="font-black text-navy">${m.asistencias}</div><div class="text-[10px] text-navy/65">Asist.</div></div>
+            <div class="rounded-xl bg-cream/60 py-1.5"><div class="font-black text-steel">${m.defensas}</div><div class="text-[10px] text-navy/65">Def.</div></div>
+          </div>
+        </article>
+      `).join('');
     }
 
     function renderDiscGolf() {
