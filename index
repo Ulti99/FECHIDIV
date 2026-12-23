@@ -57,8 +57,8 @@
       </div>
       <div class="lg:col-span-5 grid grid-cols-2 gap-3 text-center">
         <div class="bg-white/10 rounded-2xl p-4 border border-steel/30">
-          <div class="text-2xl font-black text-crimson">2</div>
-          <div class="text-[11px] text-cream/80 font-semibold">Disciplinas activas</div>
+          <div id="statEventsCount" class="text-2xl font-black text-crimson">—</div>
+          <div class="text-[11px] text-cream/80 font-semibold">Eventos cargados</div>
         </div>
         <div class="bg-white/10 rounded-2xl p-4 border border-steel/30">
           <div class="text-2xl font-black text-steel">SOTG</div>
@@ -82,13 +82,19 @@
     <section id="calendario" class="space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-xl font-black">Calendario Local (Ultimate & Disc Golf)</h2>
-          <p class="text-xs text-navy/70">Filtra eventos por disciplina o abre directo el marcador público.</p>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 class="text-xl font-black">Calendario Local (Ultimate & Disc Golf)</h2>
+            <span id="syncStatus" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-steel/25 text-navy">Sincronizando...</span>
+          </div>
+          <p class="text-xs text-navy/70">Alimentado desde la pestaña <strong>EVENTOS</strong> en Google Sheets.</p>
         </div>
-        <div class="flex gap-1.5" id="filterBtns">
+        <div class="flex gap-1.5 flex-wrap items-center">
           <button type="button" data-sport="ALL" onclick="setSportFilter('ALL')" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-navy text-cream">Todos</button>
           <button type="button" data-sport="ULTIMATE" onclick="setSportFilter('ULTIMATE')" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-steel/40">Ultimate</button>
           <button type="button" data-sport="DISCGOLF" onclick="setSportFilter('DISCGOLF')" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-steel/40">Disc Golf</button>
+          <button type="button" onclick="loadEventsFromSheet()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-cream border border-steel/40 hover:bg-steel/20" title="Actualizar eventos">
+            <i class="fa-solid fa-rotate"></i>
+          </button>
         </div>
       </div>
       <div id="eventsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
@@ -142,36 +148,42 @@
   </footer>
 
   <script>
-    const EVENTS = [
+    const API_URL = 'https://script.google.com/macros/s/AKfycbx9NsdcyjahL18KnBBe3S0sAeSQw_tLZgnhQJlWWj4VnVcs2yzfBZsKvnKuWp19y1wY/exec';
+    const PLAYERHUB_URL = 'https://ulti99.github.io/PlayerHub/';
+
+    const FALLBACK_EVENTS = [
       {
-        id: 'TOR-2026-01',
-        sport: 'ULTIMATE',
-        title: 'Copa Santiago 2026',
-        city: 'Santiago, RM',
-        date: '2026-12-26',
-        status: 'Activo',
+        evento_id: 'TOR-2026-01',
+        disciplina: 'ULTIMATE',
+        titulo: 'Copa Santiago 2026',
+        ciudad: 'Santiago, RM',
+        fecha: '2026-12-26',
+        estado: 'Activo',
         url: 'https://ulti99.github.io/Ultileague/Ultileague?torneo=TOR-2026-01&rol=publico&bloqueado=1',
-        cta: 'Abrir en Ultileague'
+        cta: 'Abrir en Ultileague',
+        notas: 'Seguimiento en vivo'
       },
       {
-        id: 'DG-VERANO-01',
-        sport: 'DISCGOLF',
-        title: 'Circuito Metropolitano — Fecha de Verano',
-        city: 'Parque / Área Metropolitana',
-        date: '2027-01-10',
-        status: 'Próximo',
-        url: 'https://ulti99.github.io/PlayerHub/',
-        cta: 'Ver inscripciones'
+        evento_id: 'DG-VERANO-01',
+        disciplina: 'DISCGOLF',
+        titulo: 'Circuito Metropolitano — Fecha de Verano',
+        ciudad: 'Santiago, RM',
+        fecha: '2027-01-10',
+        estado: 'Próximo',
+        url: PLAYERHUB_URL,
+        cta: 'Ver inscripciones',
+        notas: 'Formato abierto + principiantes'
       },
       {
-        id: 'ULT-PLAYA-02',
-        sport: 'ULTIMATE',
-        title: 'Beach Ultimate Litoral',
-        city: 'Región de Valparaíso',
-        date: '2027-02-06',
-        status: 'Convocatoria',
-        url: 'https://ulti99.github.io/PlayerHub/',
-        cta: 'Solicitar pase'
+        evento_id: 'ULT-PLAYA-02',
+        disciplina: 'ULTIMATE',
+        titulo: 'Beach Ultimate Litoral',
+        ciudad: 'Región de Valparaíso',
+        fecha: '2027-02-06',
+        estado: 'Convocatoria',
+        url: PLAYERHUB_URL,
+        cta: 'Solicitar pase',
+        notas: 'Categoría Mixto'
       }
     ];
 
@@ -180,7 +192,52 @@
       { name: 'Putting League Nocturna', format: 'Formato parejas · C1/C2', notes: 'Registro rápido de rondas y tabla de posiciones comunitaria.' }
     ];
 
+    let events = [];
     let activeSport = 'ALL';
+
+    function normRow(row) {
+      const out = {};
+      Object.keys(row || {}).forEach(k => { out[String(k).trim().toLowerCase()] = row[k]; });
+      return out;
+    }
+
+    function setSyncBadge(text, isLive) {
+      const el = document.getElementById('syncStatus');
+      if (!el) return;
+      el.textContent = text;
+      el.className = isLive
+        ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300'
+        : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300';
+    }
+
+    async function loadEventsFromSheet() {
+      setSyncBadge('Sincronizando...', false);
+      try {
+        const res = await fetch(`${API_URL}?_t=${Date.now()}`);
+        const json = await res.json();
+        const rawEvents = (json && json.ok && json.data && Array.isArray(json.data.eventos))
+          ? json.data.eventos.map(normRow)
+          : [];
+
+        const activeEvents = rawEvents
+          .filter(e => String(e.activo || 'SI').trim().toUpperCase() !== 'NO' && (e.titulo || e.evento_id))
+          .sort((a, b) => String(a.fecha || '').localeCompare(String(b.fecha || '')));
+
+        if (activeEvents.length) {
+          events = activeEvents;
+          setSyncBadge(`Sheet en vivo (${events.length})`, true);
+        } else {
+          events = FALLBACK_EVENTS;
+          setSyncBadge('Demo local (sin filas en EVENTOS)', false);
+        }
+      } catch (err) {
+        events = FALLBACK_EVENTS;
+        setSyncBadge('Respaldo local', false);
+      }
+
+      document.getElementById('statEventsCount').textContent = String(events.length);
+      renderEvents();
+    }
 
     function setSportFilter(sport) {
       activeSport = sport;
@@ -194,25 +251,34 @@
     }
 
     function renderEvents() {
-      const list = activeSport === 'ALL' ? EVENTS : EVENTS.filter(e => e.sport === activeSport);
-      document.getElementById('eventsGrid').innerHTML = list.map(ev => {
-        const tagCls = ev.sport === 'ULTIMATE' ? 'bg-crimson text-cream' : 'bg-navy text-cream';
+      const list = activeSport === 'ALL'
+        ? events
+        : events.filter(e => String(e.disciplina || '').trim().toUpperCase() === activeSport);
+
+      document.getElementById('eventsGrid').innerHTML = list.length ? list.map(ev => {
+        const sport = String(ev.disciplina || 'ULTIMATE').trim().toUpperCase();
+        const tagCls = sport === 'ULTIMATE' ? 'bg-crimson text-cream' : 'bg-navy text-cream';
+        const dateLabel = String(ev.fecha || 'Por confirmar').slice(0, 10);
+        const targetUrl = String(ev.url || '').trim() || PLAYERHUB_URL;
+        const cta = String(ev.cta || 'Ver detalle').trim();
+
         return `
           <article class="bg-white/95 rounded-2xl p-4 border border-steel/40 shadow-sm flex flex-col justify-between gap-3">
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${tagCls}">${ev.sport}</span>
-                <span class="text-[11px] font-bold text-navy/65">${ev.date}</span>
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${tagCls}">${sport}</span>
+                <span class="text-[11px] font-bold text-navy/65">${dateLabel}</span>
               </div>
-              <h3 class="text-sm font-black">${ev.title}</h3>
-              <p class="text-xs text-navy/70"><i class="fa-solid fa-location-dot text-crimson mr-1"></i>${ev.city} · ${ev.status}</p>
+              <h3 class="text-sm font-black">${ev.titulo || ev.evento_id}</h3>
+              <p class="text-xs text-navy/70"><i class="fa-solid fa-location-dot text-crimson mr-1"></i>${ev.ciudad || 'Chile'} · ${ev.estado || 'Próximo'}</p>
+              ${ev.notas ? `<p class="text-[11px] text-navy/65">${ev.notas}</p>` : ''}
             </div>
-            <a href="${ev.url}" target="_blank" rel="noopener" class="inline-flex items-center justify-center px-3 py-2 rounded-xl bg-navy hover:bg-navy/90 text-cream text-xs font-bold">
-              ${ev.cta} <i class="fa-solid fa-arrow-up-right-from-square ml-1.5 text-[10px]"></i>
+            <a href="${targetUrl}" target="_blank" rel="noopener" class="inline-flex items-center justify-center px-3 py-2 rounded-xl bg-navy hover:bg-navy/90 text-cream text-xs font-bold">
+              ${cta} <i class="fa-solid fa-arrow-up-right-from-square ml-1.5 text-[10px]"></i>
             </a>
           </article>
         `;
-      }).join('');
+      }).join('') : '<p class="text-xs text-navy/60 col-span-3">No hay eventos cargados para esta disciplina.</p>';
     }
 
     function renderDiscGolf() {
@@ -225,8 +291,8 @@
       `).join('');
     }
 
-    renderEvents();
     renderDiscGolf();
+    loadEventsFromSheet();
   </script>
 </body>
 </html>
